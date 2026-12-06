@@ -66,13 +66,16 @@ try {
         if ($obj.type -notin @('user','assistant')) { continue }
         if ($obj.isSidechain) { continue }
 
-        $tsFull = "$($obj.timestamp)"
-        if ($floor -and $tsFull) {
-            $dt = [datetime]::MinValue
-            if ([datetime]::TryParse($tsFull, [ref]$dt) -and $dt -lt $floor) { continue }
-        }
-        $ts = if ($tsFull.Length -ge 16) { ($tsFull -replace 'T',' ').Substring(0,16) } else { "" }
 
+        $tv = $obj.timestamp
+        if ($tv -is [datetime]) {
+            $dt = if ($tv.Kind -eq [System.DateTimeKind]::Utc) { $tv.ToLocalTime() } else { $tv }
+        } else {
+            $dt = [datetime]::MinValue
+            if ($tv -and -not [datetime]::TryParse([string]$tv, [ref]$dt)) { $dt = [datetime]::MinValue }
+        }
+        if ($floor -and $dt -ne [datetime]::MinValue -and $dt -lt $floor) { continue }
+        $ts = if ($dt -ne [datetime]::MinValue) { $dt.ToString('yyyy-MM-dd HH:mm') } else { '' }
         $c = $obj.message.content
         $txt = if ($c -is [string]) { $c } elseif ($c) { ($c | Where-Object { $_.type -eq 'text' } | ForEach-Object { $_.text }) -join ' ' } else { '' }
         if (-not $txt -or $txt -match '^\s*<(system-reminder|task-notification|command-name)') { continue }

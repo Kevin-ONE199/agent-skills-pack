@@ -37,6 +37,9 @@ cp -r evidence-first memory-tiers window-handoff ~/.claude/skills/
 
 Restart the session (or open a new one) so the skill list reloads.
 
+> **Warning**: if you already have skills with the same names (`evidence-first`,
+> `memory-tiers`, `window-handoff`), back them up first — copying this pack replaces them.
+
 ## Customize
 
 - `memory-tiers` assumes a `memory/` directory with an index file — rename the paths to
